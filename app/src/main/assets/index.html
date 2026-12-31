@@ -663,7 +663,7 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      .top-actions, .bottom-bar, .del-btn, .save-pay-btn, .chip-x, .toast, .paid-box, .m-field:nth-child(2) {
+      .top-actions, .bottom-bar, .del-btn, .save-pay-btn, .chip-x, .toast, .paid-box, .m-field:nth-child(2), .auth-overlay {
         display: none !important;
       }
       .ledger-head,
@@ -671,6 +671,239 @@
         grid-template-columns: 28px 1.4fr 130px 200px;
       }
       .row-card { break-inside: avoid; }
+    }
+
+    /* Cloud Login Button & Auth Modal */
+    .top-btn.auth-btn {
+      background: rgba(74, 222, 128, 0.22);
+      border-color: rgba(74, 222, 128, 0.6);
+      color: #ecfdf5;
+    }
+
+    .top-btn.auth-btn:hover {
+      background: rgba(74, 222, 128, 0.34);
+    }
+
+    .top-btn.auth-btn.logged-in {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(74, 222, 128, 0.75);
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .save-status.cloud-ok { color: var(--green-dark); }
+    .save-status.cloud-sync { color: var(--blue); }
+    .save-status.cloud-warn { color: var(--amber); }
+
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .auth-overlay[hidden] { display: none; }
+
+    .auth-modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .auth-header {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+      color: #ffffff;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .auth-header h2 {
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .auth-header p {
+      font-size: 0.72rem;
+      color: #4ade80;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .auth-close {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .auth-close:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .auth-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .auth-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--blue-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .auth-field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .auth-input {
+      height: 38px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .auth-input:focus {
+      border-color: var(--blue);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(11, 78, 162, 0.12);
+    }
+
+    .auth-error {
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: var(--red-dark);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .auth-info {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green-dark);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .auth-notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .auth-submit {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      height: 40px;
+      background: var(--blue);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .auth-submit:hover:not(:disabled) { filter: brightness(1.08); }
+    .auth-submit:disabled { opacity: 0.55; cursor: default; }
+
+    .auth-submit.danger {
+      background: var(--red);
+    }
+
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+
+    .account-box {
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .account-email {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--blue-dark);
+      word-break: break-all;
+    }
+
+    .account-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
     }
   </style>
 </head>
@@ -692,6 +925,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button type="button" class="top-btn auth-btn" id="authBtn">Login</button>
         <button type="button" class="top-btn" id="copyBtn">Copy Hisab</button>
         <button type="button" class="top-btn" id="printBtn">Print / PDF</button>
         <button type="button" class="top-btn danger" id="clearBtn">Clear All</button>
@@ -732,10 +966,62 @@
       <div class="row-meta">
         <span id="rowCountEl">8 rows</span>
         <button type="button" class="link-btn" id="reset8Btn" hidden>8 rows pe wapas</button>
-        <span id="saveStatusEl">Auto-saved</span>
+        <span id="saveStatusEl" class="save-status">Auto-saved</span>
       </div>
     </footer>
   </main>
+
+  <!-- Email & Password Cloud Login Modal (No OTP) -->
+  <div class="auth-overlay" id="authOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-modal">
+      <div class="auth-header">
+        <div>
+          <h2 id="authTitle">Email Login</h2>
+          <p>Cloud Sync — Har phone par same data (Bina OTP)</p>
+        </div>
+        <button type="button" class="auth-close" id="authCloseBtn" aria-label="Band karein">×</button>
+      </div>
+      <div class="auth-body">
+        <div class="auth-notice" id="authSetupNotice" hidden>
+          Firebase abhi connect nahi hai. Apna <b>firebaseConfig</b> jodne ke baad Email Login &amp; Cloud Sync turant chalu ho jayega. Tab tak data is phone me auto-save ho raha hai.
+        </div>
+
+        <div id="authSignedOutView" style="display:flex; flex-direction:column; gap:11px;">
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" id="tabLoginBtn">Login</button>
+            <button type="button" class="auth-tab" id="tabSignupBtn">Naya Account</button>
+          </div>
+          <form id="authForm" style="display:flex; flex-direction:column; gap:10px;" novalidate>
+            <div class="auth-field">
+              <label for="authEmailInput">Email Address</label>
+              <input type="email" id="authEmailInput" class="auth-input" placeholder="aapka@email.com" autocomplete="email" required />
+            </div>
+            <div class="auth-field">
+              <label for="authPasswordInput">Password (min 6 akshar)</label>
+              <input type="password" id="authPasswordInput" class="auth-input" placeholder="Password dalein" autocomplete="current-password" minlength="6" required />
+            </div>
+            <div class="auth-error" id="authErrorEl" hidden></div>
+            <div class="auth-info" id="authInfoEl" hidden></div>
+            <button type="submit" class="auth-submit" id="authSubmitBtn">Login Karein</button>
+          </form>
+          <div class="auth-links">
+            <button type="button" class="link-btn" id="forgotPassBtn">Password bhool gaye?</button>
+            <button type="button" class="link-btn" id="skipAuthBtn" style="color:var(--text-muted);">Offline chalayein</button>
+          </div>
+        </div>
+
+        <div id="authSignedInView" hidden style="display:flex; flex-direction:column; gap:11px;">
+          <div class="account-box">
+            <span class="account-meta">Logged in account</span>
+            <span class="account-email" id="accountEmailEl"></span>
+            <span class="account-meta" id="accountSyncEl">Cloud Sync Active ✓</span>
+          </div>
+          <button type="button" class="auth-submit" id="syncNowBtn">Abhi Cloud Sync Karein</button>
+          <button type="button" class="auth-submit danger" id="logoutBtn">Logout Karein</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span id="toastText"></span>
@@ -745,6 +1031,20 @@
   <script>
     const BASE_ROWS = 8;
     const STORAGE_KEY = "khatabook_cards_v5";
+
+    // Firebase Web App Config (paste your values from Firebase Console → Project Settings)
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDoH4h2pAwFKnF97pIOa0a2eJKT78Sxkns",
+      authDomain: "mera-khata-app-67a81.firebaseapp.com",
+      projectId: "mera-khata-app-67a81",
+      storageBucket: "mera-khata-app-67a81.firebasestorage.app",
+      messagingSenderId: "558338647911",
+      appId: "1:558338647911:web:5cdb9596b6cc0d4fee31c2",
+    };
+
+    const isFirebaseConfigured = Boolean(
+      FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.authDomain
+    );
 
     function todayShort() {
       return new Date().toLocaleDateString("en-IN", {
@@ -817,6 +1117,37 @@
     let undoSnapshot = null;
     let toastTimer = null;
 
+    // Firebase runtime state
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+    let cloudUnsub = null;
+    let cloudSaveTimer = null;
+    let lastCloudSig = "";
+    let authMode = "login"; // "login" | "signup"
+    let firebaseReady = false;
+
+    const authBtn = document.getElementById("authBtn");
+    const authOverlay = document.getElementById("authOverlay");
+    const authCloseBtn = document.getElementById("authCloseBtn");
+    const authSetupNotice = document.getElementById("authSetupNotice");
+    const authSignedOutView = document.getElementById("authSignedOutView");
+    const authSignedInView = document.getElementById("authSignedInView");
+    const tabLoginBtn = document.getElementById("tabLoginBtn");
+    const tabSignupBtn = document.getElementById("tabSignupBtn");
+    const authForm = document.getElementById("authForm");
+    const authEmailInput = document.getElementById("authEmailInput");
+    const authPasswordInput = document.getElementById("authPasswordInput");
+    const authErrorEl = document.getElementById("authErrorEl");
+    const authInfoEl = document.getElementById("authInfoEl");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const forgotPassBtn = document.getElementById("forgotPassBtn");
+    const skipAuthBtn = document.getElementById("skipAuthBtn");
+    const accountEmailEl = document.getElementById("accountEmailEl");
+    const accountSyncEl = document.getElementById("accountSyncEl");
+    const syncNowBtn = document.getElementById("syncNowBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
     const khataNameInput = document.getElementById("khataNameInput");
     const rowListEl = document.getElementById("rowList");
     const grandTotalEl = document.getElementById("grandTotalEl");
@@ -883,20 +1214,95 @@
       };
     }
 
-    function saveData() {
-      try {
-        const persist = {
-          name: data.name,
-          rows: data.rows.map((r) => ({
-            name: r.name,
-            total: r.total,
-            history: r.history,
+    function getPersistPayload() {
+      return {
+        name: data.name,
+        rows: data.rows.map((r) => ({
+          name: r.name,
+          total: r.total,
+          history: r.history.map((h) => ({
+            amount: Number(h.amount),
+            date: typeof h.date === "string" ? h.date : "",
           })),
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(persist));
-        saveStatusEl.textContent = "Auto-saved";
+        })),
+      };
+    }
+
+    function normalizeRemoteData(parsed) {
+      if (!parsed || !Array.isArray(parsed.rows) || parsed.rows.length === 0) return null;
+      return {
+        name: typeof parsed.name === "string" && parsed.name.trim() ? parsed.name : "Mera Khata",
+        rows: parsed.rows.map((r) => ({
+          name: typeof r?.name === "string" ? r.name : "",
+          total: typeof r?.total === "string" ? r.total : "",
+          history: Array.isArray(r?.history)
+            ? r.history
+                .filter((h) => Number.isFinite(Number(h?.amount)) && Number(h.amount) > 0)
+                .map((h) => ({
+                  amount: Number(h.amount),
+                  date: typeof h.date === "string" ? h.date : "",
+                }))
+            : [],
+          draft: "",
+        })),
+      };
+    }
+
+    function setStatus(text, cls = "") {
+      saveStatusEl.textContent = text;
+      saveStatusEl.className = cls ? `save-status ${cls}` : "save-status";
+    }
+
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(getPersistPayload()));
+        if (!currentUser) {
+          setStatus(isFirebaseConfigured ? "Local save (Login se sync)" : "Auto-saved");
+        }
       } catch {
-        saveStatusEl.textContent = "Save unavailable";
+        setStatus("Save unavailable", "cloud-warn");
+      }
+    }
+
+    function queueCloudSave(immediate = false) {
+      if (!currentUser || !fbDb) return Promise.resolve();
+      clearTimeout(cloudSaveTimer);
+      const runPush = async () => {
+        if (!currentUser || !fbDb) return;
+        const payload = getPersistPayload();
+        const sig = JSON.stringify(payload);
+        lastCloudSig = sig;
+        setStatus("Syncing...", "cloud-sync");
+        accountSyncEl.textContent = "Syncing...";
+        try {
+          await fbDb
+            .collection("users")
+            .doc(currentUser.uid)
+            .collection("khata")
+            .doc("main")
+            .set({
+              ...payload,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            });
+          setStatus("Cloud saved ✓", "cloud-ok");
+          accountSyncEl.textContent = "Cloud Sync Active ✓";
+        } catch {
+          setStatus("Offline (local saved)", "cloud-warn");
+          accountSyncEl.textContent = "Offline — internet milte hi sync hoga";
+        }
+      };
+
+      if (immediate) {
+        return runPush();
+      }
+      cloudSaveTimer = setTimeout(runPush, 500);
+      return Promise.resolve();
+    }
+
+    function saveData() {
+      saveLocalOnly();
+      if (currentUser && fbDb) {
+        queueCloudSave(false);
       }
     }
 
@@ -1321,6 +1727,288 @@
 
     renderRows();
     calculate();
+
+    // --- Firebase Email/Password Auth + Firestore Cloud Sync (No OTP) ---
+    function setAuthMessage(msg = "", isInfo = false) {
+      if (!msg) {
+        authErrorEl.hidden = true;
+        authInfoEl.hidden = true;
+        return;
+      }
+      if (isInfo) {
+        authInfoEl.textContent = msg;
+        authInfoEl.hidden = false;
+        authErrorEl.hidden = true;
+      } else {
+        authErrorEl.textContent = msg;
+        authErrorEl.hidden = false;
+        authInfoEl.hidden = true;
+      }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      setAuthMessage("");
+      tabLoginBtn.classList.toggle("active", mode === "login");
+      tabSignupBtn.classList.toggle("active", mode === "signup");
+      authSubmitBtn.textContent = mode === "login" ? "Login Karein" : "Account Banayein";
+      authPasswordInput.setAttribute(
+        "autocomplete",
+        mode === "login" ? "current-password" : "new-password"
+      );
+      forgotPassBtn.hidden = mode !== "login";
+    }
+
+    function updateAuthUI() {
+      if (currentUser) {
+        const shortName = (currentUser.email || "Account").split("@")[0];
+        authBtn.textContent = `● ${shortName}`;
+        authBtn.classList.add("logged-in");
+        authBtn.title = `Logged in: ${currentUser.email}`;
+        authSignedOutView.hidden = true;
+        authSignedInView.hidden = false;
+        accountEmailEl.textContent = currentUser.email || "";
+      } else {
+        authBtn.textContent = "Login";
+        authBtn.classList.remove("logged-in");
+        authBtn.title = "Email se login karein (bina OTP)";
+        authSignedOutView.hidden = false;
+        authSignedInView.hidden = true;
+      }
+      authSetupNotice.hidden = isFirebaseConfigured;
+      authSubmitBtn.disabled = !isFirebaseConfigured || !firebaseReady;
+      forgotPassBtn.disabled = !isFirebaseConfigured || !firebaseReady;
+    }
+
+    function openAuthModal() {
+      setAuthMessage("");
+      updateAuthUI();
+      authOverlay.hidden = false;
+      if (!currentUser && isFirebaseConfigured) {
+        setTimeout(() => authEmailInput.focus(), 40);
+      }
+    }
+
+    function closeAuthModal() {
+      authOverlay.hidden = true;
+    }
+
+    function mapAuthError(err) {
+      const code = err?.code || "";
+      if (code === "auth/invalid-email") return "Sahi email address dalein.";
+      if (code === "auth/weak-password") return "Password kam se kam 6 akshar ka rakhein.";
+      if (code === "auth/email-already-in-use") return "Ye email pehle se registered hai. Login tab chunein.";
+      if (code === "auth/user-not-found" || code === "auth/wrong-password" || code === "auth/invalid-credential") {
+        return "Email ya password galat hai.";
+      }
+      if (code === "auth/network-request-failed") return "Internet connection check karein.";
+      if (code === "auth/operation-not-allowed") return "Firebase Console me Email/Password sign-in ON karein.";
+      if (code === "auth/too-many-requests") return "Bahut zyada koshish hui. Thodi der baad try karein.";
+      return err?.message || "Kuch galat hua, dobara try karein.";
+    }
+
+    function detachCloudListener() {
+      if (cloudUnsub) {
+        cloudUnsub();
+        cloudUnsub = null;
+      }
+      clearTimeout(cloudSaveTimer);
+    }
+
+    async function attachCloudSync(user) {
+      detachCloudListener();
+      if (!user || !fbDb) return;
+
+      const docRef = fbDb.collection("users").doc(user.uid).collection("khata").doc("main");
+      setStatus("Syncing...", "cloud-sync");
+      accountSyncEl.textContent = "Cloud data load ho raha hai...";
+
+      try {
+        const snap = await docRef.get();
+        if (snap.exists) {
+          const remote = normalizeRemoteData(snap.data());
+          if (remote) {
+            data = remote;
+            khataNameInput.value = data.name;
+            lastCloudSig = JSON.stringify(getPersistPayload());
+            renderRows();
+            calculate();
+            saveLocalOnly();
+          }
+          setStatus("Cloud saved ✓", "cloud-ok");
+          accountSyncEl.textContent = "Cloud Sync Active ✓";
+        } else {
+          // Brand new account: upload current local rows so nothing is lost
+          await queueCloudSave(true);
+        }
+      } catch {
+        setStatus("Offline (local saved)", "cloud-warn");
+        accountSyncEl.textContent = "Offline — internet milte hi sync hoga";
+      }
+
+      cloudUnsub = docRef.onSnapshot(
+        (snap) => {
+          if (!snap.exists || snap.metadata.hasPendingWrites) return;
+          const remote = normalizeRemoteData(snap.data());
+          if (!remote) return;
+          const remoteSig = JSON.stringify({
+            name: remote.name,
+            rows: remote.rows.map((r) => ({
+              name: r.name,
+              total: r.total,
+              history: r.history,
+            })),
+          });
+          if (remoteSig === lastCloudSig) return;
+          lastCloudSig = remoteSig;
+          data = remote;
+          khataNameInput.value = data.name;
+          renderRows();
+          calculate();
+          saveLocalOnly();
+          setStatus("Cloud synced ✓", "cloud-ok");
+          accountSyncEl.textContent = "Cloud Sync Active ✓";
+        },
+        () => {
+          setStatus("Offline (local saved)", "cloud-warn");
+        }
+      );
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function initFirebase() {
+      updateAuthUI();
+      if (!isFirebaseConfigured) {
+        setStatus("Auto-saved");
+        return;
+      }
+
+      setStatus("Connecting...", "cloud-sync");
+      try {
+        const ver = "10.14.1";
+        await loadScript(`https://www.gstatic.com/firebasejs/${ver}/firebase-app-compat.js`);
+        await loadScript(`https://www.gstatic.com/firebasejs/${ver}/firebase-auth-compat.js`);
+        await loadScript(`https://www.gstatic.com/firebasejs/${ver}/firebase-firestore-compat.js`);
+
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        try {
+          await fbDb.enablePersistence({ synchronizeTabs: true });
+        } catch {
+          // Persistence optional (multi-tab or WebView restriction)
+        }
+
+        firebaseReady = true;
+        updateAuthUI();
+
+        fbAuth.onAuthStateChanged((user) => {
+          currentUser = user || null;
+          updateAuthUI();
+          if (currentUser) {
+            attachCloudSync(currentUser);
+          } else {
+            detachCloudListener();
+            setStatus("Local save (Login se sync)");
+          }
+        });
+      } catch {
+        firebaseReady = false;
+        setStatus("Offline (local saved)", "cloud-warn");
+      }
+    }
+
+    authBtn.addEventListener("click", openAuthModal);
+    authCloseBtn.addEventListener("click", closeAuthModal);
+    skipAuthBtn.addEventListener("click", closeAuthModal);
+    authOverlay.addEventListener("click", (e) => {
+      if (e.target === authOverlay) closeAuthModal();
+    });
+    tabLoginBtn.addEventListener("click", () => setAuthMode("login"));
+    tabSignupBtn.addEventListener("click", () => setAuthMode("signup"));
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!firebaseReady || !fbAuth) {
+        setAuthMessage("Firebase connect nahi ho paya. Internet ya config check karein.");
+        return;
+      }
+      const email = authEmailInput.value.trim();
+      const pass = authPasswordInput.value;
+      if (!email || !email.includes("@")) {
+        setAuthMessage("Sahi email address dalein.");
+        authEmailInput.focus();
+        return;
+      }
+      if (pass.length < 6) {
+        setAuthMessage("Password kam se kam 6 akshar ka hona chahiye.");
+        authPasswordInput.focus();
+        return;
+      }
+
+      authSubmitBtn.disabled = true;
+      setAuthMessage("");
+      try {
+        if (authMode === "login") {
+          await fbAuth.signInWithEmailAndPassword(email, pass);
+          showToast("Login ho gaya! Cloud sync chalu ✓");
+        } else {
+          await fbAuth.createUserWithEmailAndPassword(email, pass);
+          showToast("Account ban gaya! Data cloud me save ho raha hai ✓");
+        }
+        authPasswordInput.value = "";
+        closeAuthModal();
+      } catch (err) {
+        setAuthMessage(mapAuthError(err));
+      } finally {
+        authSubmitBtn.disabled = !isFirebaseConfigured || !firebaseReady;
+      }
+    });
+
+    forgotPassBtn.addEventListener("click", async () => {
+      if (!firebaseReady || !fbAuth) return;
+      const email = authEmailInput.value.trim();
+      if (!email || !email.includes("@")) {
+        setAuthMessage("Password reset ke liye pehle apna email dalein.");
+        authEmailInput.focus();
+        return;
+      }
+      try {
+        await fbAuth.sendPasswordResetEmail(email);
+        setAuthMessage("Password reset link aapke email par bhej diya gaya hai.", true);
+      } catch (err) {
+        setAuthMessage(mapAuthError(err));
+      }
+    });
+
+    syncNowBtn.addEventListener("click", () => {
+      if (currentUser && fbDb) {
+        queueCloudSave(true);
+        showToast("Cloud sync start ho gaya!");
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      if (!fbAuth) return;
+      detachCloudListener();
+      await fbAuth.signOut();
+      closeAuthModal();
+      showToast("Logout ho gaya");
+    });
+
+    initFirebase();
   </script>
 </body>
 </html>
