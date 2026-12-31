@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Rupee symbol (₹) centered in adaptive icon safe zone -->
+    <path
+        android:pathData="M38,34 L70,34"
+        android:strokeWidth="6.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M38,45 L70,45"
+        android:strokeWidth="6.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M48,34 C59,34 61,40 61,46 C61,53 54,57 42,57 L39,57"
+        android:strokeWidth="6.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M39,57 L62,76"
+        android:strokeWidth="6.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Subtle green accent dot matching slogan color -->
+    <path
+        android:fillColor="#4ADE80"
+        android:pathData="M71,71m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0" />
+</vector>

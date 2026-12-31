@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mera Khata — 8-Account Tracker</title>
+  <style>
+    :root {
+      --blue: #0b4ea2;
+      --blue-dark: #083d80;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-focus: #0b4ea2;
+      --green: #059669;
+      --green-dark: #047857;
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
+      --red: #dc2626;
+      --red-dark: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --amber: #b45309;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 10px 12px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 920px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid #dbe3ee;
+    }
+
+    /* Khatabook Blue Top Bar */
+    .topbar {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+      color: #ffffff;
+      padding: 13px 18px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .khata-name {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      margin-left: -6px;
+      border-radius: 7px;
+      width: 220px;
+      max-width: 55vw;
+      outline: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .khata-name:hover { background: rgba(255, 255, 255, 0.12); }
+    .khata-name:focus {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .subtitle {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #4ade80;
+      margin-top: 1px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .top-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .top-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .top-btn:active { transform: translateY(1px); }
+    .top-btn.danger:hover {
+      background: rgba(220, 38, 38, 0.85);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* Overlapping Summary Card */
+    .summary-card {
+      margin: -26px 16px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.25fr;
+      overflow: hidden;
+    }
+
+    .sum-item {
+      padding: 9px 14px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .sum-item:last-child {
+      border-right: none;
+      background: var(--blue-soft);
+    }
+
+    .sum-item.net-clear { background: var(--green-bg); }
+    .sum-item.net-over { background: var(--red-bg); }
+
+    .sum-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.blue { background: var(--blue); }
+    .dot.green { background: var(--green); }
+
+    .sum-value {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .sum-total .sum-value { color: var(--blue-dark); }
+    .sum-paid .sum-value { color: var(--green-dark); }
+    .sum-net .sum-value { color: var(--blue-dark); }
+    .sum-net.net-clear .sum-value { color: var(--green-dark); }
+    .sum-net.net-over .sum-value { color: var(--red-dark); }
+
+    .sum-sub {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--blue);
+      margin-top: 1px;
+    }
+
+    .sum-net.net-clear .sum-sub { color: var(--green-dark); }
+    .sum-net.net-over .sum-sub { color: var(--red-dark); }
+
+    /* Ledger List */
+    .ledger-wrap {
+      padding: 2px 16px 8px;
+    }
+
+    .ledger-head {
+      display: grid;
+      grid-template-columns: 28px minmax(140px, 1.15fr) 122px 176px minmax(168px, 195px) 26px;
+      gap: 8px;
+      padding: 4px 10px 6px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .right { text-align: right; }
+
+    .row-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .row-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      overflow: hidden;
+    }
+
+    .row-card.has-due { border-left: 3.5px solid var(--blue); }
+    .row-card.cleared { border-left: 3.5px solid var(--green); background: #fbfffd; }
+    .row-card.overpaid { border-left: 3.5px solid var(--red); background: #fffafa; }
+
+    .row-card:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(11, 78, 162, 0.11);
+    }
+
+    .row-main {
+      display: grid;
+      grid-template-columns: 28px minmax(140px, 1.15fr) 122px 176px minmax(168px, 195px) 26px;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 10px;
+    }
+
+    .row-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .name-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .input-name {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.89rem;
+      font-weight: 600;
+      padding: 2px 4px;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .input-name::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .input-name:focus { background: #f1f5f9; }
+
+    .mini-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 2px 4px 0;
+    }
+
+    .chip {
+      font-size: 0.63rem;
+      font-weight: 600;
+      color: var(--green-dark);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 999px;
+      padding: 1px 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .chip-x {
+      appearance: none;
+      border: none;
+      background: none;
+      color: var(--green-dark);
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.7rem;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .chip-x:hover { color: var(--red); }
+
+    .box-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .input-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 7px;
+      height: 32px;
+      background: var(--surface-alt);
+      min-width: 0;
+    }
+
+    .input-box.total-box {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+    }
+
+    .input-box.paid-box {
+      background: #ffffff;
+      border-color: var(--green-border);
+    }
+
+    .input-box.paid-box:focus-within {
+      border-color: var(--green);
+      background: #f0fdf4;
+    }
+
+    .sign {
+      font-size: 0.78rem;
+      font-weight: 800;
+      user-select: none;
+      margin-right: 2px;
+    }
+
+    .total-box .sign { color: var(--blue-dark); }
+    .paid-box .sign { color: var(--green-dark); }
+
+    .input-amount {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      outline: none;
+    }
+
+    .total-box .input-amount { color: var(--blue-dark); }
+    .paid-box .input-amount { color: var(--green-dark); }
+
+    .input-amount::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+      opacity: 0.65;
+    }
+
+    .save-pay-btn {
+      appearance: none;
+      height: 32px;
+      padding: 0 10px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      border: none;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: filter 0.14s ease, transform 0.08s ease, opacity 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .save-pay-btn:hover:not(:disabled) { filter: brightness(1.08); }
+    .save-pay-btn:active:not(:disabled) { transform: scale(0.96); }
+    .save-pay-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+      background: #94a3b8;
+    }
+
+    .balance-cell {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      padding-right: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      line-height: 1.15;
+    }
+
+    .calc-formula {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .calc-result {
+      font-size: 0.96rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .calc-preview {
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--amber);
+      white-space: nowrap;
+    }
+
+    .balance-cell.due .calc-result { color: var(--blue-dark); }
+    .balance-cell.clear .calc-result { color: var(--green-dark); }
+    .balance-cell.over .calc-result { color: var(--red-dark); }
+    .balance-cell.empty .calc-result { color: #cbd5e1; font-weight: 600; }
+
+    .del-btn {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .del-btn:hover {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+
+    .del-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
+      background: transparent;
+      border-color: transparent;
+      color: #94a3b8;
+    }
+
+    /* Bottom Action Bar */
+    .bottom-bar {
+      padding: 10px 16px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .add-row-btn {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--blue);
+      cursor: pointer;
+      transition: filter 0.14s ease, transform 0.08s ease;
+    }
+
+    .add-row-btn:hover { filter: brightness(1.08); }
+    .add-row-btn:active { transform: translateY(1px); }
+
+    .row-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .link-btn {
+      appearance: none;
+      border: none;
+      background: none;
+      color: var(--blue);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Mobile labels (hidden on desktop) */
+    .m-label { display: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Mobile Layout */
+    @media (max-width: 740px) {
+      body { padding: 6px 6px 20px; }
+      .topbar { padding: 12px 12px 36px; }
+      .summary-card { margin: -24px 8px 8px; }
+      .sum-item { padding: 8px 8px; }
+      .sum-label { font-size: 0.58rem; }
+      .sum-value { font-size: 0.94rem; }
+      .sum-sub { font-size: 0.6rem; }
+      .ledger-wrap { padding: 2px 8px 8px; }
+      .ledger-head { display: none; }
+
+      .row-main {
+        display: grid;
+        grid-template-columns: 24px 1fr 24px;
+        grid-template-areas:
+          "num name del"
+          "vals vals vals";
+        gap: 6px 6px;
+        padding: 8px 8px;
+      }
+
+      .row-num { grid-area: num; }
+      .name-wrap { grid-area: name; }
+      .del-btn { grid-area: del; }
+
+      .mobile-vals {
+        grid-area: vals;
+        display: grid;
+        grid-template-columns: 0.95fr 1.35fr 0.95fr;
+        gap: 6px;
+        align-items: end;
+      }
+
+      .m-field {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .m-label {
+        display: block;
+        font-size: 0.57rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .m-label.right { text-align: right; }
+
+      .input-box { height: 30px; padding: 0 5px; }
+      .save-pay-btn { height: 30px; padding: 0 8px; font-size: 0.68rem; }
+      .input-amount { font-size: 0.82rem; }
+      .calc-formula { font-size: 0.55rem; }
+      .calc-result { font-size: 0.86rem; }
+      .balance-cell { padding-bottom: 2px; }
+    }
+
+    @media (min-width: 741px) {
+      .mobile-vals,
+      .m-field {
+        display: contents;
+      }
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .app { box-shadow: none; border: none; max-width: 100%; }
+      .topbar {
+        background: #0b4ea2 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .top-actions, .bottom-bar, .del-btn, .save-pay-btn, .chip-x, .toast, .paid-box, .m-field:nth-child(2) {
+        display: none !important;
+      }
+      .ledger-head,
+      .row-main {
+        grid-template-columns: 28px 1.4fr 130px 200px;
+      }
+      .row-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="logo">₹</div>
+        <div>
+          <input
+            type="text"
+            id="khataNameInput"
+            class="khata-name"
+            value="Mera Khata"
+            aria-label="Khata naam"
+            title="Click karke naam badlein"
+          />
+          <div class="subtitle">Har Lena-Dena Ek Nazar Me</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="top-btn" id="copyBtn">Copy Hisab</button>
+        <button type="button" class="top-btn" id="printBtn">Print / PDF</button>
+        <button type="button" class="top-btn danger" id="clearBtn">Clear All</button>
+      </div>
+    </header>
+
+    <section class="summary-card" aria-label="Grand Summary">
+      <div class="sum-item sum-total">
+        <div class="sum-label"><span class="dot blue"></span>Kul Total</div>
+        <div class="sum-value" id="grandTotalEl">₹0</div>
+      </div>
+      <div class="sum-item sum-paid">
+        <div class="sum-label"><span class="dot green"></span>Kul Jama (−)</div>
+        <div class="sum-value" id="grandPaidEl">₹0</div>
+      </div>
+      <div class="sum-item sum-net" id="grandNetCard">
+        <div class="sum-label">Kul Baki</div>
+        <div class="sum-value" id="grandBakiEl">₹0</div>
+        <div class="sum-sub" id="grandStatusEl">Hisab Clear</div>
+      </div>
+    </section>
+
+    <section class="ledger-wrap" aria-label="Accounts list">
+      <div class="ledger-head">
+        <span>#</span>
+        <span>Account Name</span>
+        <span class="right">Total Amount</span>
+        <span class="right"></span>
+        <span class="right">Baki Amount</span>
+        <span></span>
+      </div>
+
+      <div class="row-list" id="rowList"></div>
+    </section>
+
+    <footer class="bottom-bar">
+      <button type="button" class="add-row-btn" id="addRowBtn">+ Nayi Row Jodein</button>
+      <div class="row-meta">
+        <span id="rowCountEl">8 rows</span>
+        <button type="button" class="link-btn" id="reset8Btn" hidden>8 rows pe wapas</button>
+        <span id="saveStatusEl">Auto-saved</span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button type="button" class="toast-undo" id="toastUndoBtn" hidden>Undo</button>
+  </div>
+
+  <script>
+    const BASE_ROWS = 8;
+    const STORAGE_KEY = "khatabook_cards_v5";
+
+    function todayShort() {
+      return new Date().toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+      });
+    }
+
+    function createRow(name = "", total = "", history = []) {
+      return { name, total, history, draft: "" };
+    }
+
+    function createDefaultData() {
+      return {
+        name: "Mera Khata",
+        rows: [
+          createRow("Account Name", "40000", [
+            { amount: 5000, date: todayShort() },
+          ]),
+          createRow("", "", []),
+          createRow("", "", []),
+          createRow("", "", []),
+          createRow("", "", []),
+          createRow("", "", []),
+          createRow("", "", []),
+          createRow("", "", []),
+        ],
+      };
+    }
+
+    function createEmptyRows(count = BASE_ROWS) {
+      return Array.from({ length: count }, () => createRow("", "", []));
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultData();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.rows) || parsed.rows.length === 0) {
+          return createDefaultData();
+        }
+        return {
+          name: typeof parsed.name === "string" && parsed.name.trim() ? parsed.name : "Mera Khata",
+          rows: parsed.rows.map((r) => ({
+            name:
+              typeof r?.name === "string"
+                ? r.name === "Credit Card 1"
+                  ? "Account Name"
+                  : r.name
+                : "",
+            total: typeof r?.total === "string" ? r.total : "",
+            history: Array.isArray(r?.history)
+              ? r.history
+                  .filter((h) => Number.isFinite(Number(h?.amount)) && Number(h.amount) > 0)
+                  .map((h) => ({
+                    amount: Number(h.amount),
+                    date: typeof h.date === "string" ? h.date : "",
+                  }))
+              : [],
+            draft: "", // Always starts empty so user can enter next jama cleanly
+          })),
+        };
+      } catch {
+        return createDefaultData();
+      }
+    }
+
+    let data = loadData();
+    let undoSnapshot = null;
+    let toastTimer = null;
+
+    const khataNameInput = document.getElementById("khataNameInput");
+    const rowListEl = document.getElementById("rowList");
+    const grandTotalEl = document.getElementById("grandTotalEl");
+    const grandPaidEl = document.getElementById("grandPaidEl");
+    const grandBakiEl = document.getElementById("grandBakiEl");
+    const grandNetCard = document.getElementById("grandNetCard");
+    const grandStatusEl = document.getElementById("grandStatusEl");
+    const addRowBtn = document.getElementById("addRowBtn");
+    const rowCountEl = document.getElementById("rowCountEl");
+    const reset8Btn = document.getElementById("reset8Btn");
+    const saveStatusEl = document.getElementById("saveStatusEl");
+    const copyBtn = document.getElementById("copyBtn");
+    const printBtn = document.getElementById("printBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const toastEl = document.getElementById("toast");
+    const toastTextEl = document.getElementById("toastText");
+    const toastUndoBtn = document.getElementById("toastUndoBtn");
+
+    const numFmt = new Intl.NumberFormat("en-IN", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
+
+    function parseNumber(str) {
+      if (!str) return null;
+      const cleaned = str.replace(/[₹,\s]/g, "").trim();
+      if (cleaned === "" || cleaned === "." || cleaned === "-") return null;
+      const num = Number(cleaned);
+      return Number.isFinite(num) && num >= 0 ? num : null;
+    }
+
+    function sanitizeNumber(value) {
+      let cleaned = value.replace(/[^0-9.,]/g, "");
+      const parts = cleaned.split(".");
+      if (parts.length > 2) cleaned = parts[0] + "." + parts.slice(1).join("");
+      return cleaned;
+    }
+
+    function sumHistory(row) {
+      return Math.round(row.history.reduce((s, h) => s + h.amount, 0) * 100) / 100;
+    }
+
+    function formatNum(num) {
+      const rounded = Math.round(num * 100) / 100;
+      const abs = numFmt.format(Math.abs(rounded));
+      return rounded < 0 ? `-${abs}` : abs;
+    }
+
+    function formatMoney(num) {
+      const rounded = Math.round(num * 100) / 100;
+      const abs = numFmt.format(Math.abs(rounded));
+      return rounded < 0 ? `-₹${abs}` : `₹${abs}`;
+    }
+
+    function cloneData() {
+      return {
+        name: data.name,
+        rows: data.rows.map((r) => ({
+          name: r.name,
+          total: r.total,
+          history: r.history.map((h) => ({ ...h })),
+          draft: "",
+        })),
+      };
+    }
+
+    function saveData() {
+      try {
+        const persist = {
+          name: data.name,
+          rows: data.rows.map((r) => ({
+            name: r.name,
+            total: r.total,
+            history: r.history,
+          })),
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(persist));
+        saveStatusEl.textContent = "Auto-saved";
+      } catch {
+        saveStatusEl.textContent = "Save unavailable";
+      }
+    }
+
+    function showToast(msg, withUndo = false) {
+      clearTimeout(toastTimer);
+      toastTextEl.textContent = msg;
+      toastUndoBtn.hidden = !withUndo;
+      toastEl.classList.add("show");
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, withUndo ? 5000 : 2600);
+    }
+
+    let rowRefs = [];
+
+    function renderRows() {
+      rowListEl.innerHTML = "";
+      rowRefs = [];
+
+      data.rows.forEach((row, i) => {
+        const cardEl = document.createElement("div");
+        cardEl.className = "row-card";
+
+        const mainEl = document.createElement("div");
+        mainEl.className = "row-main";
+
+        const numEl = document.createElement("div");
+        numEl.className = "row-num";
+        numEl.textContent = String(i + 1);
+
+        const nameWrap = document.createElement("div");
+        nameWrap.className = "name-wrap";
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.className = "input-name";
+        nameInput.value = row.name;
+        nameInput.placeholder = `Account Name`;
+        nameInput.setAttribute("aria-label", `Row ${i + 1} name`);
+
+        const chipsWrap = document.createElement("div");
+        chipsWrap.className = "mini-chips";
+        nameWrap.append(nameInput, chipsWrap);
+
+        const mobileVals = document.createElement("div");
+        mobileVals.className = "mobile-vals";
+
+        // Total field
+        const totalField = document.createElement("div");
+        totalField.className = "m-field";
+        const totalLbl = document.createElement("span");
+        totalLbl.className = "m-label";
+        totalLbl.textContent = "Total Amount";
+        const totalBox = document.createElement("div");
+        totalBox.className = "input-box total-box";
+        const totalSign = document.createElement("span");
+        totalSign.className = "sign";
+        totalSign.textContent = "₹";
+        const totalInput = document.createElement("input");
+        totalInput.type = "text";
+        totalInput.inputMode = "decimal";
+        totalInput.className = "input-amount";
+        totalInput.value = row.total;
+        totalInput.placeholder = i === 0 ? "40000" : "0";
+        totalInput.setAttribute("aria-label", `Row ${i + 1} total amount`);
+        totalBox.append(totalSign, totalInput);
+        totalField.append(totalLbl, totalBox);
+
+        // Jama input + Save button (auto-clears on save!)
+        const paidField = document.createElement("div");
+        paidField.className = "m-field";
+        const paidLbl = document.createElement("span");
+        paidLbl.className = "m-label";
+        paidLbl.textContent = "";
+        const paidWrap = document.createElement("div");
+        paidWrap.className = "box-wrap";
+        const paidBox = document.createElement("div");
+        paidBox.className = "input-box paid-box";
+        const paidSign = document.createElement("span");
+        paidSign.className = "sign";
+        paidSign.textContent = "−₹";
+        const jamaInput = document.createElement("input");
+        jamaInput.type = "text";
+        jamaInput.inputMode = "decimal";
+        jamaInput.className = "input-amount";
+        jamaInput.value = row.draft;
+        jamaInput.placeholder = "Jama likhein";
+        jamaInput.title = "Amount likh kar Save ya Enter dabayein — box khali ho jayega";
+        jamaInput.setAttribute("aria-label", `Row ${i + 1} jama amount`);
+        paidBox.append(paidSign, jamaInput);
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "save-pay-btn";
+        saveBtn.textContent = "Save";
+        saveBtn.disabled = !(parseNumber(row.draft) > 0);
+        saveBtn.title = "Jama save karein (box khali ho jayega)";
+
+        paidWrap.append(paidBox, saveBtn);
+        paidField.append(paidLbl, paidWrap);
+
+        // Remaining Balance cell (same row!)
+        const balField = document.createElement("div");
+        balField.className = "m-field";
+        const balLbl = document.createElement("span");
+        balLbl.className = "m-label right";
+        balLbl.textContent = "Baki Amount";
+        const balCell = document.createElement("div");
+        balCell.className = "balance-cell empty";
+        const formulaSpan = document.createElement("span");
+        formulaSpan.className = "calc-formula";
+        const resultSpan = document.createElement("span");
+        resultSpan.className = "calc-result";
+        resultSpan.textContent = "—";
+        const previewSpan = document.createElement("span");
+        previewSpan.className = "calc-preview";
+        balCell.append(formulaSpan, resultSpan, previewSpan);
+        balField.append(balLbl, balCell);
+
+        mobileVals.append(totalField, paidField, balField);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del-btn";
+        delBtn.textContent = "×";
+        delBtn.title = "Row hatayein";
+        delBtn.disabled = data.rows.length <= 1;
+
+        mainEl.append(numEl, nameWrap, mobileVals, delBtn);
+        cardEl.appendChild(mainEl);
+        rowListEl.appendChild(cardEl);
+
+        function updateChips() {
+          chipsWrap.innerHTML = "";
+          row.history.forEach((h, hi) => {
+            const chip = document.createElement("span");
+            chip.className = "chip";
+            const txt = document.createElement("span");
+            txt.textContent = `-${formatMoney(h.amount)}${h.date ? ` (${h.date})` : ""}`;
+            const x = document.createElement("button");
+            x.type = "button";
+            x.className = "chip-x";
+            x.textContent = "×";
+            x.title = "Ye jama entry hatayein";
+            x.addEventListener("click", () => {
+              undoSnapshot = cloneData();
+              row.history.splice(hi, 1);
+              updateChips();
+              calculate();
+              saveData();
+              showToast(`-${formatMoney(h.amount)} entry hatayi gayi`, true);
+            });
+            chip.append(txt, x);
+            chipsWrap.appendChild(chip);
+          });
+        }
+        updateChips();
+
+        function commitJama() {
+          const amt = parseNumber(row.draft);
+          if (amt === null || amt <= 0) {
+            jamaInput.focus();
+            return;
+          }
+          row.history.push({ amount: amt, date: todayShort() });
+          row.draft = "";
+          jamaInput.value = ""; // Immediately empty the Jama box!
+          saveBtn.disabled = true;
+          updateChips();
+          calculate();
+          saveData();
+
+          const t = parseNumber(row.total) ?? 0;
+          const baki = Math.round((t - sumHistory(row)) * 100) / 100;
+          showToast(`${formatMoney(amt)} jama hua • Baki: ${formatMoney(baki)}`);
+          jamaInput.focus(); // Ready for next jama right away
+        }
+
+        nameInput.addEventListener("input", () => {
+          row.name = nameInput.value;
+          saveData();
+        });
+        nameInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            totalInput.focus();
+          }
+        });
+
+        totalInput.addEventListener("input", () => {
+          const s = sanitizeNumber(totalInput.value);
+          if (s !== totalInput.value) totalInput.value = s;
+          row.total = s;
+          calculate();
+          saveData();
+        });
+        totalInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            jamaInput.focus();
+          }
+        });
+
+        jamaInput.addEventListener("input", () => {
+          const s = sanitizeNumber(jamaInput.value);
+          if (s !== jamaInput.value) jamaInput.value = s;
+          row.draft = s;
+          saveBtn.disabled = !(parseNumber(s) > 0);
+          calculate();
+        });
+
+        jamaInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commitJama();
+          }
+        });
+
+        saveBtn.addEventListener("click", commitJama);
+
+        delBtn.addEventListener("click", () => {
+          if (data.rows.length <= 1) return;
+          undoSnapshot = cloneData();
+          data.rows.splice(i, 1);
+          renderRows();
+          calculate();
+          saveData();
+          showToast(`Row ${i + 1} hata di gayi`, true);
+        });
+
+        rowRefs.push({ cardEl, balCell, formulaSpan, resultSpan, previewSpan, totalInput });
+      });
+
+      const count = data.rows.length;
+      rowCountEl.textContent = `${count} rows`;
+      reset8Btn.hidden = count === BASE_ROWS;
+    }
+
+    function calculate() {
+      let grandTotal = 0;
+      let grandPaid = 0;
+
+      data.rows.forEach((row, i) => {
+        const refs = rowRefs[i];
+        const total = parseNumber(row.total);
+        const savedPaid = sumHistory(row);
+        const draftAmt = parseNumber(row.draft) ?? 0;
+
+        refs.cardEl.classList.remove("has-due", "cleared", "overpaid");
+        refs.previewSpan.textContent = "";
+
+        if (total === null && savedPaid === 0 && draftAmt === 0) {
+          refs.formulaSpan.textContent = "";
+          refs.resultSpan.textContent = "—";
+          refs.balCell.className = "balance-cell empty";
+          return;
+        }
+
+        const t = total ?? 0;
+        const effectivePaid = Math.round((savedPaid + draftAmt) * 100) / 100;
+        const savedBaki = Math.round((t - savedPaid) * 100) / 100;
+        const previewBaki = Math.round((t - effectivePaid) * 100) / 100;
+
+        grandTotal += t;
+        grandPaid += savedPaid;
+
+        if (draftAmt > 0) {
+          refs.formulaSpan.textContent = `${formatNum(savedBaki)} − ${formatNum(draftAmt)} =`;
+          refs.resultSpan.textContent = formatMoney(previewBaki);
+          refs.previewSpan.textContent = "Save dabayein";
+        } else {
+          if (savedPaid > 0) {
+            refs.formulaSpan.textContent = `${formatNum(t)} − ${formatNum(savedPaid)} =`;
+          } else {
+            refs.formulaSpan.textContent = "Baki:";
+          }
+          refs.resultSpan.textContent = formatMoney(savedBaki);
+        }
+
+        const shownBaki = draftAmt > 0 ? previewBaki : savedBaki;
+        if (shownBaki < 0) {
+          refs.balCell.className = "balance-cell over";
+          refs.cardEl.classList.add("overpaid");
+        } else if (shownBaki === 0) {
+          refs.balCell.className = "balance-cell clear";
+          refs.cardEl.classList.add("cleared");
+        } else {
+          refs.balCell.className = "balance-cell due";
+          refs.cardEl.classList.add("has-due");
+        }
+      });
+
+      const grandBaki = Math.round((grandTotal - grandPaid) * 100) / 100;
+      grandTotalEl.textContent = formatMoney(grandTotal);
+      grandPaidEl.textContent = formatMoney(grandPaid);
+      grandBakiEl.textContent = formatMoney(grandBaki);
+
+      grandNetCard.classList.remove("net-clear", "net-over");
+      if (grandBaki < 0) {
+        grandNetCard.classList.add("net-over");
+        grandStatusEl.textContent = "Extra Jama Hua";
+      } else if (grandBaki === 0) {
+        grandNetCard.classList.add("net-clear");
+        grandStatusEl.textContent = "Sab Clear Hai";
+      } else {
+        grandStatusEl.textContent = "Kul Baki Dena Hai";
+      }
+    }
+
+    function buildSummaryText() {
+      const lines = [
+        `${data.name.trim() || "Mera Khata"} — Summary`,
+        "---------------------------",
+      ];
+      let gt = 0;
+      let gp = 0;
+
+      data.rows.forEach((row, i) => {
+        const t = parseNumber(row.total);
+        const p = sumHistory(row);
+        if (t === null && p === 0) return;
+        const tv = t ?? 0;
+        const baki = Math.round((tv - p) * 100) / 100;
+        gt += tv;
+        gp += p;
+        const label = row.name.trim() || `Row ${i + 1}`;
+        lines.push(`${i + 1}. ${label}: ${formatNum(tv)} − ${formatNum(p)} = ${formatMoney(baki)}`);
+      });
+
+      lines.push("---------------------------");
+      lines.push(`Kul Total: ${formatMoney(gt)}`);
+      lines.push(`Kul Jama (−): ${formatMoney(gp)}`);
+      lines.push(`Kul Baki: ${formatMoney(gt - gp)}`);
+      return lines.join("\n");
+    }
+
+    khataNameInput.value = data.name;
+    khataNameInput.addEventListener("input", () => {
+      data.name = khataNameInput.value;
+      saveData();
+    });
+
+    addRowBtn.addEventListener("click", () => {
+      data.rows.push(createRow("", "", []));
+      renderRows();
+      calculate();
+      saveData();
+      const last = rowRefs[rowRefs.length - 1];
+      if (last) {
+        last.totalInput.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        last.totalInput.focus();
+      }
+    });
+
+    reset8Btn.addEventListener("click", () => {
+      undoSnapshot = cloneData();
+      if (data.rows.length > BASE_ROWS) {
+        data.rows = data.rows.slice(0, BASE_ROWS);
+      } else {
+        while (data.rows.length < BASE_ROWS) {
+          data.rows.push(createRow("", "", []));
+        }
+      }
+      renderRows();
+      calculate();
+      saveData();
+      showToast("8 rows set ho gayi", true);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = buildSummaryText();
+      if (window.AndroidBridge && typeof window.AndroidBridge.copyText === "function") {
+        window.AndroidBridge.copyText(text);
+        showToast("Hisab copy ho gaya!");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Hisab copy ho gaya!");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("Hisab copy ho gaya!");
+      }
+    });
+
+    printBtn.addEventListener("click", () => window.print());
+
+    clearBtn.addEventListener("click", () => {
+      const hasData = data.rows.some(
+        (r) => r.name.trim() || r.total.trim() || r.history.length > 0 || r.draft.trim()
+      );
+      if (!hasData && data.rows.length === BASE_ROWS) {
+        rowRefs[0]?.totalInput.focus();
+        return;
+      }
+      undoSnapshot = cloneData();
+      data.rows = createEmptyRows(BASE_ROWS);
+      renderRows();
+      calculate();
+      saveData();
+      rowRefs[0]?.totalInput.focus();
+      showToast("Sab rows saaf ho gayi", true);
+    });
+
+    toastUndoBtn.addEventListener("click", () => {
+      if (!undoSnapshot) return;
+      data = undoSnapshot;
+      undoSnapshot = null;
+      khataNameInput.value = data.name;
+      renderRows();
+      calculate();
+      saveData();
+      toastEl.classList.remove("show");
+    });
+
+    renderRows();
+    calculate();
+  </script>
+</body>
+</html>
